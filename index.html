@@ -97,6 +97,9 @@
 <div class="grid g2" id="weekGrid"></div>
 <div class="grid g2" id="weekItvGrid" style="margin-top:14px"></div>
 
+<h2>🧪 本周发出测试 <span class="who" id="weekTestRange"></span></h2>
+<div class="grid g2" id="weekTestGrid"></div>
+
 <h2>🕐 每日节奏</h2>
 <div class="tl" id="timeline"></div>
 
@@ -165,6 +168,11 @@
         { d: "12.15", zm: 7, kx: 10 }
       ],
       itv: { zm: 8, kx: 5 }
+    },
+    weekTest: {
+      range: "测试跟进表 12.14-12.16 发出",
+      zm: { total: 7, st: [["测试中", 6], ["已回收待反馈", 1]], names: "蒲星竹 · 阳岚 · 陈中元 · 郭飞扬 · 刘亚琳 · 王颖慧 · 许高华" },
+      kx: { total: 2, st: [["测试中", 2]], names: "郭珊珊 · 龚丽萍" }
     }
   };
 
@@ -233,8 +241,23 @@
     document.getElementById("weekItvGrid").innerHTML = weekItvCard("章月","zm","teal") + weekItvCard("许可欣","kx","blue");
     document.getElementById("weekRange").textContent = "· " + ((TEAM.week&&TEAM.week.range)||"");
   }
+  function weekTestCard(name,key,color){
+    const d=((TEAM.weekTest||{})[key])||{total:0,st:[],names:""};
+    const chips=(d.st||[]).map(p=>`<span class="chip ${color==='blue'?'blue':''}">${p[0]} <b>${p[1]}</b></span>`).join("");
+    return `<div class="person ${color==='blue'?'kx':'zm'}">
+      <div class="ph"><div class="avatar">${name[0]}</div><div><div class="pn">${name}</div><div class="ps">本周发出测试（测试跟进表）</div></div></div>
+      <div class="big">${d.total||0}<span style="font-size:14px;color:var(--mut);font-weight:400"> 份</span></div>
+      <div class="chips">${chips||'<span class="chip">无</span>'}</div>
+      <div class="names">${esc(d.names||"—")}</div>
+    </div>`;
+  }
+  function renderWeekTest(){
+    document.getElementById("weekTestGrid").innerHTML = weekTestCard("章月","zm","teal") + weekTestCard("许可欣","kx","blue");
+    document.getElementById("weekTestRange").textContent = "· " + ((TEAM.weekTest&&TEAM.weekTest.range)||"本周发出");
+  }
   renderTeam();
   renderWeek();
+  renderWeekTest();
 
   // 时间
   function tick(){
