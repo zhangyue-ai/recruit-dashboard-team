@@ -100,6 +100,10 @@
 <h2>🧪 本周发出测试 <span class="who" id="weekTestRange"></span></h2>
 <div class="grid g2" id="weekTestGrid"></div>
 
+<h2>👥 月度入职 & 渠道占比 <span class="who" id="hireRange"></span></h2>
+<div class="grid g4" id="hireMonths"></div>
+<div class="card" id="hireBars" style="margin-top:14px"></div>
+
 <h2>🕐 每日节奏</h2>
 <div class="tl" id="timeline"></div>
 
@@ -173,6 +177,16 @@
       range: "测试跟进表 12.14-12.16 发出",
       zm: { total: 7, st: [["测试中", 6], ["已回收待反馈", 1]], names: "蒲星竹 · 阳岚 · 陈中元 · 郭飞扬 · 刘亚琳 · 王颖慧 · 许高华" },
       kx: { total: 2, st: [["测试中", 2]], names: "郭珊珊 · 龚丽萍" }
+    },
+    hire: {
+      range: "入职表（2026年）· 9/11/12 月名单（10 月原表为周报）",
+      months: [
+        { m: "9月", n: 12, ch: [["BOSS", 10], ["猎头", 1], ["内推", 1]], con: [["章月", 8], ["许可欣", 4]] },
+        { m: "10月", n: null, ch: [], con: [] },
+        { m: "11月", n: 7, ch: [["BOSS", 5], ["内推", 2]], con: [["章月", 4], ["许可欣", 3]] },
+        { m: "12月", n: 8, ch: [["BOSS", 8]], con: [["章月", 5], ["许可欣", 3]] }
+      ],
+      all: { n: 27, ch: [["BOSS", 23], ["内推", 3], ["猎头", 1]], con: [["章月", 17], ["许可欣", 10]] }
     }
   };
 
@@ -255,9 +269,29 @@
     document.getElementById("weekTestGrid").innerHTML = weekTestCard("章月","zm","teal") + weekTestCard("许可欣","kx","blue");
     document.getElementById("weekTestRange").textContent = "· " + ((TEAM.weekTest&&TEAM.weekTest.range)||"本周发出");
   }
+  function hireMonthCard(x){
+    if(x.n===null||x.n===undefined) return `<div class="card"><div class="t">${x.m}入职</div><div style="font-size:22px;color:var(--mut);font-weight:700;margin:6px 0">—</div><div class="d">无名单（原表为周报正文）</div></div>`;
+    const chips=(x.ch||[]).map(p=>`<span class="chip">${p[0]} <b>${p[1]}</b></span>`).join("");
+    const con=(x.con||[]).map(p=>`${p[0]} ${p[1]}`).join(" · ");
+    return `<div class="card"><div class="t">${x.m}入职</div><div style="font-size:26px;font-weight:800;color:var(--teal);margin:4px 0">${x.n}<span style="font-size:12px;color:var(--mut);font-weight:400"> 人</span></div><div class="chips">${chips}</div><div class="names" style="border:none;padding:0;margin-top:8px">${con}</div></div>`;
+  }
+  function renderHire(){
+    const h=TEAM.hire||{months:[],all:{n:0,ch:[],con:[]}};
+    document.getElementById("hireMonths").innerHTML=(h.months||[]).map(hireMonthCard).join("");
+    const n=(h.all&&h.all.n)||0;
+    const colors={BOSS:"var(--teal)",内推:"var(--blue)",猎头:"var(--gold)"};
+    const rows=((h.all&&h.all.ch)||[]).map(p=>{
+      const pct=n?Math.round(p[1]/n*100):0;
+      return `<div style="display:flex;align-items:center;gap:10px;margin:7px 0"><div style="width:56px;font-size:12.5px;color:var(--mut)">${p[0]}</div><div style="flex:1;height:14px;background:var(--card2);border-radius:99px;overflow:hidden"><div style="width:${pct}%;height:100%;background:${colors[p[0]]||"var(--mut)"}"></div></div><div style="width:92px;text-align:right;font-size:12.5px">${p[1]} 人 · <b>${pct}%</b></div></div>`;
+    }).join("");
+    const con=((h.all&&h.all.con)||[]).map(p=>`${p[0]} ${p[1]}`).join(" · ");
+    document.getElementById("hireBars").innerHTML=`<div class="t" style="margin-bottom:8px">渠道占比（累计 ${n} 人）</div>${rows}<div class="names" style="border:none;padding:0;margin-top:8px">招聘顾问：${con}</div>`;
+    document.getElementById("hireRange").textContent="· "+((TEAM.hire&&TEAM.hire.range)||"");
+  }
   renderTeam();
   renderWeek();
   renderWeekTest();
+  renderHire();
 
   // 时间
   function tick(){
