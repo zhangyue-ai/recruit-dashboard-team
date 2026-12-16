@@ -153,7 +153,10 @@
         { t: "16:00", name: "蒋柯", pos: "视频广告设计师", round: "视频初试" },
         { t: "17:00", name: "刘慧敏", pos: "游戏系统策划", round: "现场初试" }
       ],
-      kexin: null
+      kexin: [
+        { t: "14:30", name: "陈茂伶", pos: "AI工具运维工程师", round: "视频初试" },
+        { t: "16:30", name: "王涛", pos: "高级应用安全工程师", round: "现场初试" }
+      ]
     },
     week: {
       range: "12.14 - 12.20（本周，按天累计）",
@@ -161,7 +164,7 @@
         { d: "12.14", zm: 7, kx: 7 },
         { d: "12.15", zm: 7, kx: 10 }
       ],
-      itv: { zm: 8, kx: null }
+      itv: { zm: 8, kx: 5 }
     }
   };
 
@@ -197,7 +200,7 @@
     document.getElementById("itvGrid").innerHTML = itvCard("章月","zhangyue","teal") + itvCard("许可欣","kexin","blue");
     document.getElementById("recDate").textContent = "· 邀约台账 " + (TEAM.recDate||"");
     document.getElementById("itvDate").textContent = "· 章月日历 " + (TEAM.date||"");
-    document.getElementById("itvNote").textContent = "许可欣面试数据：需授权其日历（目前未授权）；推荐数据来自邀约台账（章月 + 许可欣双人）。";
+    document.getElementById("itvNote").textContent = "数据来源：章月主日历 + 许可欣日历（共享，calendar-id 读取）；推荐来自邀约台账（章月 + 许可欣）。";
     document.getElementById("upd").textContent = "更新于 " + (TEAM.updated||TEAM.date||"");
   }
   function weekCard(name,key,color){
