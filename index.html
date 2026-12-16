@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎯 天天玩家 · 招聘组团队工作台（章月 + 许可欣）</title>
+<style>
+  :root{--bg:#0E1B2A;--card:#16283C;--card2:#1E3450;--line:#2A4565;--teal:#00C2A8;--coral:#FF6B6B;--gold:#FFC857;--blue:#3FA9F5;--white:#fff;--mut:#8FA3B8;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--white);font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding:32px 24px 60px;max-width:1320px;margin:0 auto}
+  .bar{height:6px;background:linear-gradient(90deg,var(--teal),var(--blue));border-radius:99px;margin-bottom:26px}
+  header{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:24px}
+  header .kick{color:var(--teal);font-size:13px;letter-spacing:3px;font-weight:700}
+  header h1{font-size:32px;margin-top:6px}
+  header .date{color:var(--mut);font-size:14px;text-align:right;line-height:1.6}
+  h2{font-size:15px;color:var(--teal);letter-spacing:2px;margin:32px 0 14px;font-weight:700;display:flex;align-items:center;gap:8px}
+  h2 .who{font-size:11px;color:var(--mut);letter-spacing:0;font-weight:400}
+  .grid{display:grid;gap:14px}
+  .g2{grid-template-columns:1fr 1fr}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  .g5{grid-template-columns:repeat(5,1fr)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;text-decoration:none;color:var(--white);display:block;transition:.15s;position:relative;overflow:hidden}
+  .card:hover{transform:translateY(-3px);border-color:var(--teal);box-shadow:0 8px 24px rgba(0,194,168,.18)}
+  .card .ic{font-size:24px}
+  .card .t{font-size:15.5px;font-weight:700;margin:8px 0 4px}
+  .card .d{font-size:12px;color:var(--mut);line-height:1.55}
+  .card .tag{position:absolute;top:0;right:0;background:var(--teal);color:var(--bg);font-size:10px;font-weight:700;padding:3px 8px;border-bottom-left-radius:10px}
+  .card.coral .tag{background:var(--coral)}
+  .card.gold .tag{background:var(--gold)}
+  .card.blue .tag{background:var(--blue)}
+  .card.small{padding:14px}
+  .card.small .t{font-size:13.5px;margin:5px 0 2px}
+  .card.small .ic{font-size:18px}
+  /* 人员面板 */
+  .person{border-radius:16px;padding:20px;border:1.5px solid var(--line);background:var(--card)}
+  .person.zm{border-color:rgba(0,194,168,.55)}
+  .person.kx{border-color:rgba(63,169,245,.55)}
+  .person .ph{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .person .avatar{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:var(--bg)}
+  .person.zm .avatar{background:var(--teal)}
+  .person.kx .avatar{background:var(--blue)}
+  .person .pn{font-size:17px;font-weight:700}
+  .person .ps{font-size:11.5px;color:var(--mut)}
+  .person .big{font-size:34px;font-weight:800;font-family:Georgia,serif;margin:6px 0 2px}
+  .person.zm .big{color:var(--teal)}
+  .person.kx .big{color:var(--blue)}
+  .person .lbl{font-size:12px;color:var(--mut);margin-bottom:10px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .chip{background:var(--card2);border:1px solid var(--line);border-radius:99px;padding:4px 10px;font-size:11.5px;color:var(--white)}
+  .chip b{color:var(--teal)}
+  .chip.blue b{color:var(--blue)}
+  .names{font-size:11.5px;color:var(--mut);line-height:1.7;margin-top:10px;border-top:1px dashed var(--line);padding-top:8px}
+  /* 时间线 */
+  .tl .row{display:flex;gap:14px;align-items:stretch}
+  .tl .time{width:60px;text-align:right;font-size:13.5px;font-weight:700;color:var(--mut);padding-top:13px;flex:none}
+  .tl .dot{width:12px;flex:none;display:flex;flex-direction:column;align-items:center}
+  .tl .dot i{width:10px;height:10px;border-radius:50%;background:var(--line);margin-top:17px}
+  .tl .dot .ln{flex:1;width:2px;background:var(--line)}
+  .tl .box{flex:1;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px;margin:5px 0}
+  .tl .box .k{font-size:14px;font-weight:700}
+  .tl .box .v{font-size:11.5px;color:var(--mut);margin-top:2px}
+  .tl .row.now .box{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal) inset}
+  .tl .row.now .time, .tl .row.now .box .k{color:var(--teal)}
+  .tl .row.now .dot i{background:var(--teal);box-shadow:0 0 8px var(--teal)}
+  ul.todo{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  ul.todo li{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px;font-size:13px;cursor:pointer;transition:.15s}
+  ul.todo li:hover{border-color:var(--teal)}
+  ul.todo li .box{width:18px;height:18px;border:2px solid var(--mut);border-radius:5px;flex:none;display:flex;align-items:center;justify-content:center;font-size:12px;color:transparent}
+  ul.todo li.done .box{background:var(--teal);border-color:var(--teal);color:var(--bg)}
+  ul.todo li.done span{text-decoration:line-through;color:var(--mut)}
+  .reset{float:right;font-size:11px;color:var(--mut);cursor:pointer;border-bottom:1px dashed var(--mut);font-weight:400;letter-spacing:0}
+  .reset:hover{color:var(--coral);border-color:var(--coral)}
+  .note{background:rgba(255,200,87,.08);border:1px solid rgba(255,200,87,.35);border-radius:10px;padding:10px 14px;font-size:12px;color:var(--gold);margin-top:12px}
+  footer{margin-top:44px;color:var(--mut);font-size:12px;text-align:center;line-height:1.9}
+  .pill{display:inline-block;background:var(--card2);border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:11.5px;color:var(--mut);margin:0 3px}
+  @media(max-width:900px){.g2{grid-template-columns:1fr}.g4,.g5{grid-template-columns:repeat(2,1fr)}ul.todo{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="bar"></div>
+<header>
+  <div>
+    <div class="kick">TIANWAN PLAYER · RECRUITING TEAM</div>
+    <h1>🎯 招聘组 · 团队工作台 <span style="font-size:16px;color:var(--mut);font-weight:400">章月 + 许可欣</span></h1>
+  </div>
+  <div class="date" id="clock"></div>
+</header>
+
+<h2>📨 昨日推荐 <span class="who" id="recDate"></span></h2>
+<div class="grid g2" id="recGrid"></div>
+
+<h2>🎤 今日面试 <span class="who" id="itvDate"></span></h2>
+<div class="grid g2" id="itvGrid"></div>
+<div class="note" id="itvNote"></div>
+
+<h2>🕐 每日节奏</h2>
+<div class="tl" id="timeline"></div>
+
+<h2>📋 今日待办 <span class="reset" onclick="resetTodo()">重置</span></h2>
+<ul class="todo" id="todo"></ul>
+
+<h2>🔗 核心系统入口</h2>
+<div class="grid g5">
+  <a class="card" href="https://rcniu152y9qw.feishu.cn/wiki/OJoFwk1lCi2u75k1tKkcyfwtnke" target="_blank"><span class="tag">每日</span><div class="ic">📋</div><div class="t">招聘邀约台账</div><div class="d">推荐数据唯一来源</div></a>
+  <a class="card" href="https://rcniu152y9qw.feishu.cn/base/HRZHbhk8naxpKdsTI8wck1lUnte" target="_blank"><span class="tag">每日</span><div class="ic">🗂</div><div class="t">招聘数据管理</div><div class="d">需求 / 周度填报 / 测试跟进</div></a>
+  <a class="card" href="https://rcniu152y9qw.feishu.cn/calendar" target="_blank"><span class="tag">每日</span><div class="ic">📅</div><div class="t">每天面试</div><div class="d">面试数据唯一来源</div></a>
+  <a class="card" href="https://rcniu152y9qw.feishu.cn/todo" target="_blank"><span class="tag">每日</span><div class="ic">✅</div><div class="t">待办</div><div class="d">今日必做 / 跟进</div></a>
+  <a class="card gold" href="https://rcniu152y9qw.feishu.cn/base/DxzmbOjMtanftps1ts3cwxHXnKd" target="_blank"><span class="tag">AI 审核</span><div class="ic">🛡️</div><div class="t">面试纪要审核</div><div class="d">红黄绿合规审核</div></a>
+</div>
+
+<h2>📚 知识库入口</h2>
+<div class="grid g5">
+  <a class="card small" href="https://rcniu152y9qw.feishu.cn/wiki/HPETwZ4RMiUcSwkS4RHcnZIrnLc" target="_blank"><div class="ic">📊</div><div class="t">周度数据</div></a>
+  <a class="card small" href="https://rcniu152y9qw.feishu.cn/wiki/FIWjwRtiJidcOqk7497ckXCZnJd" target="_blank"><div class="ic">🗣</div><div class="t">早会</div></a>
+  <a class="card small" href="https://rcniu152y9qw.feishu.cn/wiki/NUb3wBJtsiC5QUkRO8xcfEw7nph" target="_blank"><div class="ic">📈</div><div class="t">周报</div></a>
+  <a class="card small" href="https://rcniu152y9qw.feishu.cn/wiki/EXDTwDwyLiTesAkAEfOcGETlnZf" target="_blank"><div class="ic">📅</div><div class="t">月度数据</div></a>
+  <a class="card small" href="https://rcniu152y9qw.feishu.cn/wiki/B7oOwa4IkixOIikCRMzcpv5snhh" target="_blank"><div class="ic">🎓</div><div class="t">面试</div></a>
+  <a class="card small" href="https://rcniu152y9qw.feishu.cn/wiki/YSpKwjiXliFT5WkK0tjc7MRHnSg" target="_blank"><div class="ic">🧪</div><div class="t">试用</div></a>
+  <a class="card small" href="https://rcniu152y9qw.feishu.cn/wiki/WNyrwd1kyisdyakrm9ecGDjPnXg" target="_blank"><div class="ic">🔄</div><div class="t">Review</div></a>
+  <a class="card small" href="https://rcniu152y9qw.feishu.cn/wiki/RfYNwtQQYiA1hukAy8Yc3D90nRc" target="_blank"><div class="ic">🎒</div><div class="t">秋招</div></a>
+  <a class="card small" href="https://rcniu152y9qw.feishu.cn/wiki/UOZpwpQk9iYXuekDcc0cxMYCnlf" target="_blank"><div class="ic">🕵️</div><div class="t">竞对 Mapping</div></a>
+  <a class="card small" href="https://rcniu152y9qw.feishu.cn/wiki/XLc1wLyYqiAaBfkuBkscvQtqnob" target="_blank"><div class="ic">📝</div><div class="t">可欣周报</div></a>
+</div>
+
+<h2>🔗 个人版工作台</h2>
+<div class="grid g4">
+  <a class="card small" href="https://zhangyue-ai.github.io/recruit-dashboard/" target="_blank"><div class="ic">🎯</div><div class="t">章月 · 个人工作台</div><div class="d">章月数据版</div></a>
+</div>
+
+<footer>
+  <div>⚠️ 口径：台账 = 推荐来源 ｜ 日历 = 面试来源 ｜ MOKA = 状态来源</div>
+  <div style="margin-top:6px"><span class="pill">天天玩家 · 成都招聘组</span><span class="pill">团队版 v1.0 · 2026.12</span><span class="pill" id="upd"></span></div>
+</footer>
+
+<script>
+  // ===== 今日数据（每日 cron 自动更新） =====
+  const TEAM = window.TEAM_DATA || {
+    date: "2026-12-16",
+    updated: "2026-12-16 11:40",
+    recDate: "12.15",
+    rec: {
+      zhangyue: { total: 7, byPos: [["场景原画",3],["数据分析",2],["AI动画导演",1],["游戏动效",1]], names: "廖红霞 · 胡孟银 · 朱昭櫃 · 司春华 · 张凯 · 蒋雷 · 黄肖瑶" },
+      kexin: { total: 10, byPos: [["AI运维",3],["角色原画",2],["2D素材组长",2],["网络安全",1],["spine视频设计师",1],["视频广告设计师",1]], names: "何壮 · 孙琰明 · 杨炘杰 · 奉青辉 · 李继昭 · 王伟 · 陈静 · 龚丽萍 · 杜明辉 · 张佳凝" }
+    },
+    interviews: {
+      zhangyue: [
+        { t: "11:30", name: "李润超", pos: "视频广告设计师", round: "视频初试" },
+        { t: "14:30", name: "黄肖瑶", pos: "游戏数据分析师", round: "现场初试" },
+        { t: "16:00", name: "蒋柯", pos: "视频广告设计师", round: "视频初试" },
+        { t: "17:00", name: "刘慧敏", pos: "游戏系统策划", round: "现场初试" }
+      ],
+      kexin: null
+    }
+  };
+
+  function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+  function recCard(name, key, color){
+    const r=(TEAM.rec||{})[key]||{total:0,byPos:[],names:""};
+    const chips=(r.byPos||[]).map(p=>`<span class="chip ${color==='blue'?'blue':''}">${esc(p[0])} <b>${p[1]}</b></span>`).join("");
+    return `<div class="person ${color==='blue'?'kx':'zm'}">
+      <div class="ph"><div class="avatar">${name[0]}</div><div><div class="pn">${name}</div><div class="ps">昨日推荐</div></div></div>
+      <div class="big">${r.total||0}<span style="font-size:14px;color:var(--mut);font-weight:400"> 份</span></div>
+      <div class="chips">${chips||'<span class="chip">无</span>'}</div>
+      <div class="names">${esc(r.names||"—")}</div>
+    </div>`;
+  }
+  function itvCard(name, key, color){
+    const arr=(TEAM.interviews||{})[key];
+    let body;
+    if(arr===null||arr===undefined){
+      body=`<div class="names" style="border:none;padding:0;margin:0">⚠️ 未授权读取日历 — 以${name}本人飞书日历为准</div>`;
+    }else if(arr.length===0){
+      body=`<div class="names" style="border:none;padding:0;margin:0">今日无面试安排</div>`;
+    }else{
+      body=arr.map(x=>`<div style="display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed var(--line)"><b style="color:${color==='blue'?'var(--blue)':'var(--teal)'};min-width:48px">${esc(x.t)}</b><span>${esc(x.name)} · ${esc(x.pos)}<span style="color:var(--mut)">（${esc(x.round||"")}）</span></span></div>`).join("");
+    }
+    return `<div class="person ${color==='blue'?'kx':'zm'}">
+      <div class="ph"><div class="avatar">${name[0]}</div><div><div class="pn">${name}</div><div class="ps">今日面试</div></div></div>
+      <div class="big">${(arr&&arr.length)||0}<span style="font-size:14px;color:var(--mut);font-weight:400"> 场</span></div>
+      ${body||""}
+    </div>`;
+  }
+  function renderTeam(){
+    document.getElementById("recGrid").innerHTML = recCard("章月","zhangyue","teal") + recCard("许可欣","kexin","blue");
+    document.getElementById("itvGrid").innerHTML = itvCard("章月","zhangyue","teal") + itvCard("许可欣","kexin","blue");
+    document.getElementById("recDate").textContent = "· 邀约台账 " + (TEAM.recDate||"");
+    document.getElementById("itvDate").textContent = "· 章月日历 " + (TEAM.date||"");
+    document.getElementById("itvNote").textContent = "许可欣面试数据：需授权其日历（目前未授权）；推荐数据来自邀约台账（章月 + 许可欣双人）。";
+    document.getElementById("upd").textContent = "更新于 " + (TEAM.updated||TEAM.date||"");
+  }
+  renderTeam();
+
+  // 时间
+  function tick(){
+    const d=new Date();
+    const wk=["日","一","二","三","四","五","六"][d.getDay()];
+    document.getElementById("clock").innerHTML =
+      d.getFullYear()+"年"+(d.getMonth()+1)+"月"+d.getDate()+"日 · 周"+wk+
+      "<br><span style='font-size:26px;color:#fff;font-weight:700'>"+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")+"</span>";
+    highlight();
+  }
+  const sched=[
+    ["09:30","📆 日历行程播报","今日面试 + Offer 跟进提醒（自动）",9,30],
+    ["10:00","🗣 招聘早会","昨日数据 + 今日面试/待办 + 卡点",10,0],
+    ["10:30","📞 提醒部门负责人复筛","飞书提醒",10,30],
+    ["18:00","📨 提醒初筛 MOKA 筛选","飞书提醒",18,0],
+    ["19:30","🔍 会议纪要 AI 审核","链接解析 + 红黄绿判定（自动）",19,30],
+    ["全天","📋 台账 / MOKA / 面试结果","当日事当日毕",-1,-1]
+  ];
+  document.getElementById("timeline").innerHTML=sched.map(s=>`<div class="row" data-h="${s[3]}" data-m="${s[4]}"><div class="time">${s[0]}</div><div class="dot"><i></i><div class="ln"></div></div><div class="box"><div class="k">${s[1]}</div><div class="v">${s[2]}</div></div></div>`).join("");
+  function highlight(){
+    const d=new Date(),cur=d.getHours()*60+d.getMinutes();
+    let best=-1,bestT=-1;
+    document.querySelectorAll("#timeline .row").forEach((r,idx)=>{
+      r.classList.remove("now");
+      const h=+r.dataset.h,m=+r.dataset.m;
+      if(h>=0){const t=h*60+m;if(t<=cur&&t>bestT){bestT=t;best=idx;}}
+    });
+    if(best>=0)document.querySelectorAll("#timeline .row")[best].classList.add("now");
+  }
+  // 待办
+  const DEF=["早会（10:00）","简历推送 + 跟进筛选反馈","面试安排确认（提前 1 天订会议室）","面试结果跟进（当日）","MOKA 状态更新（测试/待入职/已入职）","下班前台账更新"];
+  const KEY="tw_team_todo_"+new Date().toISOString().slice(0,10);
+  let state=JSON.parse(localStorage.getItem(KEY)||"null")||DEF.map(()=>false);
+  function render(){
+    document.getElementById("todo").innerHTML=DEF.map((t,i)=>{
+      const done=state[i];
+      return `<li class="${done?'done':''}" onclick="toggle(${i})"><div class="box">✓</div><span>${t}</span></li>`;
+    }).join("");
+  }
+  function toggle(i){state[i]=!state[i];localStorage.setItem(KEY,JSON.stringify(state));render();}
+  function resetTodo(){state=DEF.map(()=>false);localStorage.setItem(KEY,JSON.stringify(state));render();}
+  render();tick();setInterval(tick,30000);
+</script>
+</body>
+</html>
