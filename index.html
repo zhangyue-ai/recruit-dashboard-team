@@ -93,6 +93,10 @@
 <div class="grid g2" id="itvGrid"></div>
 <div class="note" id="itvNote"></div>
 
+<h2>📈 本周数据 <span class="who" id="weekRange"></span></h2>
+<div class="grid g2" id="weekGrid"></div>
+<div class="grid g2" id="weekItvGrid" style="margin-top:14px"></div>
+
 <h2>🕐 每日节奏</h2>
 <div class="tl" id="timeline"></div>
 
@@ -150,6 +154,14 @@
         { t: "17:00", name: "刘慧敏", pos: "游戏系统策划", round: "现场初试" }
       ],
       kexin: null
+    },
+    week: {
+      range: "12.14 - 12.20（本周，按天累计）",
+      days: [
+        { d: "12.14", zm: 7, kx: 7 },
+        { d: "12.15", zm: 7, kx: 10 }
+      ],
+      itv: { zm: 8, kx: null }
     }
   };
 
@@ -188,7 +200,38 @@
     document.getElementById("itvNote").textContent = "许可欣面试数据：需授权其日历（目前未授权）；推荐数据来自邀约台账（章月 + 许可欣双人）。";
     document.getElementById("upd").textContent = "更新于 " + (TEAM.updated||TEAM.date||"");
   }
+  function weekCard(name,key,color){
+    const days=(TEAM.week&&TEAM.week.days)||[];
+    const total=days.reduce((s,x)=>s+(x[key]||0),0);
+    const max=Math.max(1,...days.map(x=>Math.max(x.zm||0,x.kx||0)));
+    const bars=days.map(x=>{
+      const h=Math.round((x[key]||0)/max*70);
+      return `<div style="display:flex;flex-direction:column;align-items:center;gap:4px;flex:1"><div style="height:70px;display:flex;align-items:flex-end"><div style="width:24px;height:${h||2}px;border-radius:4px 4px 0 0;background:${color==='blue'?'var(--blue)':'var(--teal)'}"></div></div><div style="font-size:10px;color:var(--mut)">${x.d}</div><div style="font-size:11px;font-weight:700">${x[key]||0}</div></div>`;
+    }).join("");
+    return `<div class="person ${color==='blue'?'kx':'zm'}">
+      <div class="ph"><div class="avatar">${name[0]}</div><div><div class="pn">${name}</div><div class="ps">本周推荐累计（按日叠加）</div></div></div>
+      <div class="big">${total}<span style="font-size:14px;color:var(--mut);font-weight:400"> 份</span></div>
+      <div style="display:flex;gap:6px;margin-top:10px;border-top:1px dashed var(--line);padding-top:10px">${bars||'<span style="color:var(--mut);font-size:12px">暂无数据</span>'}</div>
+    </div>`;
+  }
+  function weekItvCard(name,key,color){
+    const v=((TEAM.week&&TEAM.week.itv)||{})[key];
+    const noline = v===null||v===undefined;
+    const txt = noline ? `<div class="names" style="border:none;padding:0;margin:0">周报口径（每周五更新）</div>`
+                       : `<div class="names" style="border:none;padding:0;margin:0">本周 ${v} 场（日历累计）</div>`;
+    return `<div class="person ${color==='blue'?'kx':'zm'}">
+      <div class="ph"><div class="avatar">${name[0]}</div><div><div class="pn">${name}</div><div class="ps">本周面试</div></div></div>
+      <div class="big">${noline?'—':v}<span style="font-size:14px;color:var(--mut);font-weight:400"> 场</span></div>
+      ${txt}
+    </div>`;
+  }
+  function renderWeek(){
+    document.getElementById("weekGrid").innerHTML = weekCard("章月","zm","teal") + weekCard("许可欣","kx","blue");
+    document.getElementById("weekItvGrid").innerHTML = weekItvCard("章月","zm","teal") + weekItvCard("许可欣","kx","blue");
+    document.getElementById("weekRange").textContent = "· " + ((TEAM.week&&TEAM.week.range)||"");
+  }
   renderTeam();
+  renderWeek();
 
   // 时间
   function tick(){
