@@ -89,10 +89,10 @@
   var ENC="MDYxMA==";
   function ok(){document.getElementById("gate").style.display="none";document.body.style.overflow="";}
   document.body.style.overflow="hidden";
-  try{if(sessionStorage.getItem("gate_ok")==="1")ok();}catch(e){}
+  try{if(sessionStorage.getItem("gate_v2_ok")==="1")ok();}catch(e){}
   window.gateCheck=function(){
     var v=(document.getElementById("gatePwd").value||"").trim();
-    if(btoa(v)===ENC){try{sessionStorage.setItem("gate_ok","1");}catch(e){}ok();}
+    if(btoa(v)===ENC){try{sessionStorage.setItem("gate_v2_ok","1");}catch(e){}ok();}
     else{document.getElementById("gateErr").textContent="密码错误，请重试";}
   };
 })();
