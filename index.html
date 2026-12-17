@@ -77,6 +77,26 @@
 </style>
 </head>
 <body>
+<div id="gate" style="position:fixed;inset:0;background:#0E1B2A;z-index:99999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px">
+  <div style="font-size:19px;font-weight:800;color:#fff">🔒 招聘组 · 团队工作台</div>
+  <div style="font-size:12px;color:#8FA3B8">请输入访问密码</div>
+  <input id="gatePwd" type="password" inputmode="numeric" onkeydown="if(event.key==='Enter')gateCheck()" style="width:220px;padding:10px 14px;border-radius:10px;border:1px solid #2A4565;background:#132A40;color:#fff;font-size:16px;text-align:center;outline:none">
+  <button onclick="gateCheck()" style="width:220px;padding:10px;border-radius:10px;border:none;background:#00C2A8;color:#06222B;font-weight:800;font-size:15px;cursor:pointer">进入</button>
+  <div id="gateErr" style="font-size:12px;color:#FF6B6B;height:16px"></div>
+</div>
+<script>
+(function(){
+  var ENC="MDYxMA==";
+  function ok(){document.getElementById("gate").style.display="none";document.body.style.overflow="";}
+  document.body.style.overflow="hidden";
+  try{if(sessionStorage.getItem("gate_ok")==="1")ok();}catch(e){}
+  window.gateCheck=function(){
+    var v=(document.getElementById("gatePwd").value||"").trim();
+    if(btoa(v)===ENC){try{sessionStorage.setItem("gate_ok","1");}catch(e){}ok();}
+    else{document.getElementById("gateErr").textContent="密码错误，请重试";}
+  };
+})();
+</script>
 <div class="bar"></div>
 <header>
   <div>
