@@ -295,44 +295,37 @@
     document.body.appendChild(a);a.click();a.remove();
   }
 
-  // ===== 导出 CSV（本周推荐/面试/测试 + 月度入职 · 团队版）=====
+  // ===== 导出 CSV（竖版长表：一行一条记录 · 团队版）=====
   function exportCSV(){
     const T=(window.TEAM_DATA)||TEAM||{};
-    const B=[];
+    const rows=[["员工","类型","日期","候选人","岗位","数量","备注"]];
     const w=T.week||{};
-    const b1=[["本周推荐","",""],["员工","日期","推荐份数"]];
-    (w.days||[]).forEach(x=>{b1.push(["章月",x.d,x.zm]);b1.push(["许可欣",x.d,x.kx]);});
-    b1.push(["章月","本周合计",(w.days||[]).reduce((s,x)=>s+(x.zm||0),0)]);
-    b1.push(["许可欣","本周合计",(w.days||[]).reduce((s,x)=>s+(x.kx||0),0)]);
-    B.push(b1);
-    const b2=[["本周面试","",""],["员工","候选人","岗位"]];
-    [["章月","zm"],["许可欣","kx"]].forEach(([nm,k])=>{splitNames((w.itvNames||{})[k]).forEach(p=>b2.push([nm,p[0],p[1]]));b2.push([nm,"合计",((w.itv||{})[k]||0)+" 场"]);});
-    B.push(b2);
+    (w.days||[]).forEach(x=>{rows.push(["章月","推荐",x.d,"","",x.zm,""]);rows.push(["许可欣","推荐",x.d,"","",x.kx,""]);});
+    rows.push(["章月","推荐合计","本周","","",(w.days||[]).reduce((s,x)=>s+(x.zm||0),0),w.range||""]);
+    rows.push(["许可欣","推荐合计","本周","","",(w.days||[]).reduce((s,x)=>s+(x.kx||0),0),w.range||""]);
+    [["章月","zm"],["许可欣","kx"]].forEach(([nm,k])=>{
+      splitNames((w.itvNames||{})[k]).forEach(p=>rows.push([nm,"面试","",p[0],p[1],"",w.range||""]));
+      rows.push([nm,"面试合计","本周","","",((w.itv||{})[k]||0),"场"]);
+    });
     const wt=T.weekTest||{};
-    const b3=[["本周测试","","",""],["员工","候选人","岗位","备注"]];
     [["章月","zm"],["许可欣","kx"]].forEach(([nm,k])=>{
       const v=wt[k]||{};
-      splitNames(v.names).forEach(p=>b3.push([nm,p[0],p[1],""]));
-      b3.push([nm,"状态汇总","",(v.st||[]).map(s=>s[0]+" "+s[1]).join(" / ")]);
-      b3.push([nm,"合计",(v.total||0)+" 份",""]);
+      splitNames(v.names).forEach(p=>rows.push([nm,"测试","",p[0],p[1],"",v.range||wt.range||""]));
+      rows.push([nm,"测试状态汇总","","","",v.total||0,(v.st||[]).map(s=>s[0]+" "+s[1]).join(" / ")]);
     });
-    B.push(b3);
     const h=T.hire||{};
-    const b4=[["入职（"+(h.range||"")+"）","","",""],["员工","月份","入职人数","渠道分布"]];
     (h.months||[]).forEach(m=>{
       const con={};((m.con||[]).forEach(c=>con[c[0]]=c[1]));
-      b4.push(["章月",m.m,con["章月"]||0,""]);
-      b4.push(["许可欣",m.m,con["许可欣"]||0,""]);
-      b4.push(["合计",m.m,m.n,(m.ch||[]).map(c=>c[0]+" "+c[1]).join(" / ")]);
+      [["章月",con["章月"]||0],["许可欣",con["许可欣"]||0]].forEach(([nm,n])=>rows.push([nm,"入职",m.m,"","",n,""]));
+      rows.push(["合计","入职",m.m,"","",m.n,(m.ch||[]).map(c=>c[0]+" "+c[1]).join(" / ")]);
     });
     if(h.all){
       const con={};((h.all.con||[]).forEach(c=>con[c[0]]=c[1]));
-      b4.push(["章月","累计",con["章月"]||0,""]);
-      b4.push(["许可欣","累计",con["许可欣"]||0,""]);
-      b4.push(["合计","累计",h.all.n,(h.all.ch||[]).map(c=>c[0]+" "+c[1]).join(" / ")]);
+      rows.push(["章月","入职累计","2026","","",con["章月"]||0,""]);
+      rows.push(["许可欣","入职累计","2026","","",con["许可欣"]||0,""]);
+      rows.push(["合计","入职累计","2026","","",h.all.n||0,(h.all.ch||[]).map(c=>c[0]+" "+c[1]).join(" / ")]);
     }
-    B.push(b4);
-    dlCSV(B,"招聘组_团队工作台_"+(T.date||new Date().toISOString().slice(0,10))+".csv");
+    dlCSV([rows],"招聘组_团队工作台_"+(T.date||new Date().toISOString().slice(0,10))+".csv");
   }
 
 </script>
