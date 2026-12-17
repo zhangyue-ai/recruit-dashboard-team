@@ -84,6 +84,7 @@
     <h1>🎯 招聘组 · 团队工作台</h1>
   </div>
   <div class="date" id="clock"></div>
+  <button onclick="exportCSV()" style="margin-left:14px;padding:8px 14px;border-radius:10px;border:1px solid #2A4565;background:#12314A;color:#00C2A8;font-weight:700;font-size:13px;cursor:pointer">⬇ 导出 CSV</button>
 </header>
 
 <h2>📨 昨日推荐 <span class="who" id="recDate"></span></h2>
@@ -281,6 +282,37 @@
   function toggle(i){state[i]=!state[i];localStorage.setItem(KEY,JSON.stringify(state));render();}
   function resetTodo(){state=DEF.map(()=>false);localStorage.setItem(KEY,JSON.stringify(state));render();}
   render();tick();setInterval(tick,30000);
+  // ===== 导出 CSV =====
+  function csvCell(v){v=String(v==null?"":v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
+  function splitNames(s){return (s||"").split(" · ").filter(Boolean).map(x=>{const i=x.indexOf("·");return i>0?[x.slice(0,i),x.slice(i+1)]:[x,""];});}
+  function exportCSV(){
+    const T=(window.TEAM_DATA)||TEAM||{};
+    const rows=[["模块","专员","类别/时间","姓名","岗位","备注"]];
+    const iv=T.interviews||{};
+    [["章月","zhangyue"],["许可欣","kexin"]].forEach(([nm,k])=>(iv[k]||[]).forEach(x=>rows.push(["今日面试",nm,x.t||"",x.name||"",x.pos||"",x.round||""])));
+    const rec=T.rec||{};
+    [["章月","zhangyue"],["许可欣","kexin"]].forEach(([nm,k])=>{
+      const r=rec[k]||{};
+      rows.push(["昨日推荐汇总",nm,T.recDate||"","","","共"+(r.total||0)+"份："+(r.byPos||[]).map(p=>p[0]+" "+p[1]).join(" / ")]);
+      splitNames(r.names).forEach(p=>rows.push(["昨日推荐名单",nm,T.recDate||"",p[0],p[1],""]));
+    });
+    const w=T.week||{};
+    (w.days||[]).forEach(x=>{rows.push(["本周推荐","章月",x.d,"","",x.zm+" 份"]);rows.push(["本周推荐","许可欣",x.d,"","",x.kx+" 份"]);});
+    [["章月","zm"],["许可欣","kx"]].forEach(([nm,k])=>{splitNames((w.itvNames||{})[k]).forEach(p=>rows.push(["本周面试",nm,"","",p[1],p[0]]));});
+    const wt=T.weekTest||{};
+    [["章月","zm"],["许可欣","kx"]].forEach(([nm,k])=>{const v=wt[k]||{};
+      (v.st||[]).forEach(s=>rows.push(["本周测试-状态",nm,"",s[0]+" "+s[1]+" 份","",""]));
+      splitNames(v.names).forEach(p=>rows.push(["本周测试",nm,"",p[0],p[1],""]));
+    });
+    const h=T.hire||{};
+    (h.months||[]).forEach(m=>rows.push(["月度入职","合计",m.m,"",(m.ch||[]).map(c=>c[0]+" "+c[1]).join(" / "),m.n+" 人"]));
+    const csv="\uFEFF"+rows.map(r=>r.map(csvCell).join(",")).join("\r\n");
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+    a.download="招聘组_团队工作台_"+(new Date().toISOString().slice(0,10))+".csv";
+    document.body.appendChild(a);a.click();a.remove();
+  }
+
 </script>
 </body>
 </html>
