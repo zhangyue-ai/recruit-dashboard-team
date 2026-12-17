@@ -282,35 +282,56 @@
   function toggle(i){state[i]=!state[i];localStorage.setItem(KEY,JSON.stringify(state));render();}
   function resetTodo(){state=DEF.map(()=>false);localStorage.setItem(KEY,JSON.stringify(state));render();}
   render();tick();setInterval(tick,30000);
-  // ===== 导出 CSV =====
+  // ===== 导出 CSV（分块格式）=====
   function csvCell(v){v=String(v==null?"":v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
   function splitNames(s){return (s||"").split(" · ").filter(Boolean).map(x=>{const i=x.indexOf("·");return i>0?[x.slice(0,i),x.slice(i+1)]:[x,""];});}
-  function exportCSV(){
-    const T=(window.TEAM_DATA)||TEAM||{};
-    const rows=[["模块","专员","类别/时间","姓名","岗位","备注"]];
-    const iv=T.interviews||{};
-    [["章月","zhangyue"],["许可欣","kexin"]].forEach(([nm,k])=>(iv[k]||[]).forEach(x=>rows.push(["今日面试",nm,x.t||"",x.name||"",x.pos||"",x.round||""])));
-    const rec=T.rec||{};
-    [["章月","zhangyue"],["许可欣","kexin"]].forEach(([nm,k])=>{
-      const r=rec[k]||{};
-      rows.push(["昨日推荐汇总",nm,T.recDate||"","","","共"+(r.total||0)+"份："+(r.byPos||[]).map(p=>p[0]+" "+p[1]).join(" / ")]);
-      splitNames(r.names).forEach(p=>rows.push(["昨日推荐名单",nm,T.recDate||"",p[0],p[1],""]));
-    });
-    const w=T.week||{};
-    (w.days||[]).forEach(x=>{rows.push(["本周推荐","章月",x.d,"","",x.zm+" 份"]);rows.push(["本周推荐","许可欣",x.d,"","",x.kx+" 份"]);});
-    [["章月","zm"],["许可欣","kx"]].forEach(([nm,k])=>{splitNames((w.itvNames||{})[k]).forEach(p=>rows.push(["本周面试",nm,"","",p[1],p[0]]));});
-    const wt=T.weekTest||{};
-    [["章月","zm"],["许可欣","kx"]].forEach(([nm,k])=>{const v=wt[k]||{};
-      (v.st||[]).forEach(s=>rows.push(["本周测试-状态",nm,"",s[0]+" "+s[1]+" 份","",""]));
-      splitNames(v.names).forEach(p=>rows.push(["本周测试",nm,"",p[0],p[1],""]));
-    });
-    const h=T.hire||{};
-    (h.months||[]).forEach(m=>rows.push(["月度入职","合计",m.m,"",(m.ch||[]).map(c=>c[0]+" "+c[1]).join(" / "),m.n+" 人"]));
-    const csv="\uFEFF"+rows.map(r=>r.map(csvCell).join(",")).join("\r\n");
+  function dlCSV(blocks,name){
+    const lines=[];
+    blocks.forEach((b,i)=>{ if(i>0) lines.push(""); lines.push(b.map(csvCell).join(",")); });
+    const csv="\uFEFF"+lines.join("\r\n")+"\r\n";
     const a=document.createElement("a");
     a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
-    a.download="招聘组_团队工作台_"+(new Date().toISOString().slice(0,10))+".csv";
+    a.download=name;
     document.body.appendChild(a);a.click();a.remove();
+  }
+
+  // ===== 导出 CSV（分块格式 · 团队版）=====
+  function exportCSV(){
+    const T=(window.TEAM_DATA)||TEAM||{};
+    const B=[];
+    B.push([["招聘组 · 团队工作台 数据导出"],["日期",T.date||"","更新",T.updated||""]]);
+    const w=T.week||{};const days=(w.days||[]);
+    const b1=[["一、顾问推荐（本周，上周五~本周四）"],["顾问","日期","推荐份数"]];
+    days.forEach(x=>{b1.push(["章月",x.d,x.zm]);b1.push(["许可欣",x.d,x.kx]);});
+    b1.push(["章月","本周合计",days.reduce((s,x)=>s+(x.zm||0),0)]);
+    b1.push(["许可欣","本周合计",days.reduce((s,x)=>s+(x.kx||0),0)]);
+    B.push(b1);
+    const b2=[["二、顾问推荐 · 昨日明细（"+(T.recDate||"")+"）"],["顾问","候选人","岗位"]];
+    [["章月","zhangyue"],["许可欣","kexin"]].forEach(([nm,k])=>{
+      const r=(T.rec||{})[k]||{};
+      splitNames(r.names).forEach(p=>b2.push([nm,p[0],p[1]]));
+      b2.push([nm,"合计 "+(r.total||0)+" 份",(r.byPos||[]).map(p=>p[0]+" "+p[1]).join(" / ")]);
+    });
+    B.push(b2);
+    const b3=[["三、面试 · 今日（"+(T.date||"")+"）"],["顾问","时间","候选人","岗位","轮次"]];
+    [["章月","zhangyue"],["许可欣","kexin"]].forEach(([nm,k])=>(T.interviews||{})[k]&&(T.interviews||{})[k].forEach(x=>b3.push([nm,x.t,x.name,x.pos,x.round||""])));
+    B.push(b3);
+    const b4=[["四、面试 · 本周（"+(w.range||"")+"）"],["顾问","候选人","岗位"]];
+    [["章月","zm"],["许可欣","kx"]].forEach(([nm,k])=>{splitNames((w.itvNames||{})[k]).forEach(p=>b4.push([nm,p[0],p[1]]));b4.push([nm,"合计 "+(((w.itv||{})[k])||0)+" 场",""]);});
+    B.push(b4);
+    const wt=T.weekTest||{};
+    const b5=[["五、本周发出测试 · 状态汇总（"+(wt.range||"")+"）"],["顾问","状态","份数"]];
+    [["章月","zm"],["许可欣","kx"]].forEach(([nm,k])=>{const v=wt[k]||{};(v.st||[]).forEach(s=>b5.push([nm,s[0],s[1]]));b5.push([nm,"合计",v.total||0]);});
+    B.push(b5);
+    const b6=[["六、本周发出测试 · 名单"],["顾问","候选人","岗位"]];
+    [["章月","zm"],["许可欣","kx"]].forEach(([nm,k])=>{splitNames((wt[k]||{}).names).forEach(p=>b6.push([nm,p[0],p[1]]));});
+    B.push(b6);
+    const h=T.hire||{};
+    const b7=[["七、月度入职 · 渠道占比（"+(h.range||"")+"）"],["月份","入职人数","渠道分布"]];
+    (h.months||[]).forEach(m=>b7.push([m.m,m.n,(m.ch||[]).map(c=>c[0]+" "+c[1]).join(" / ")]));
+    if(h.all)b7.push(["累计",h.all.n,(h.all.ch||[]).map(c=>c[0]+" "+c[1]).join(" / ")]);
+    B.push(b7);
+    dlCSV(B,"招聘组_团队工作台_"+(T.date||new Date().toISOString().slice(0,10))+".csv");
   }
 
 </script>
