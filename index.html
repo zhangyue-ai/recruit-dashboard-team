@@ -141,7 +141,8 @@
 <div class="tl" id="timeline"></div>
 
 <h2>📋 今日待办 <span class="reset" onclick="resetTodo()">重置</span></h2>
-<ul class="todo" id="todo"></ul>
+<div id="remind"></div>
+ <ul class="todo" id="todo"></ul>
 
 <h2>🔗 核心系统入口</h2>
 <div class="grid g4">
@@ -324,9 +325,10 @@
   }
   // 待办
   const DEF=(TEAM.todo&&TEAM.todo.length)?TEAM.todo:["早会（10:00）","简历推送 + 跟进筛选反馈","面试安排确认（提前 1 天订会议室）","面试结果跟进（当日）","MOKA 状态更新（测试/待入职/已入职）","下班前台账更新"];
-  const KEY="tw_team_todo_"+new Date().toISOString().slice(0,10);
+  const KEY=(function(k){var d=new Date();return k+d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")})("tw_team_todo_");
   let state=JSON.parse(localStorage.getItem(KEY)||"null")||DEF.map(()=>false);
   function render(){
+    setTimeout(typeof remind==="function"?remind:function(){},0);
     document.getElementById("todo").innerHTML=DEF.map((t,i)=>{
       const done=state[i];
       return `<li class="${done?'done':''}" onclick="toggle(${i})"><div class="box">✓</div><span>${t}</span></li>`;
@@ -335,6 +337,9 @@
   function toggle(i){state[i]=!state[i];localStorage.setItem(KEY,JSON.stringify(state));render();}
   function resetTodo(){state=DEF.map(()=>false);localStorage.setItem(KEY,JSON.stringify(state));render();}
   render();tick();setInterval(tick,30000);
+  function remind(){const el=document.getElementById("remind");if(!el)return;const hr=new Date().getHours();if(hr<16){el.style.display="none";return;}const done=state.filter(Boolean).length;el.style.cssText="display:block;background:#FFF7E6;border:1px solid #FFD591;color:#AD6800;border-radius:10px;padding:10px 12px;margin:6px 0 10px;font-size:13px";el.innerHTML="⏰ 16:00 了，请检查今日待办完成情况：已完成 <b>"+done+"/"+DEF.length+"</b>"+(done<DEF.length?"（还有 "+(DEF.length-done)+" 项未完成）":"（全部完成 🎉）");}
+  remind();setInterval(remind,60000);
+
   // ===== 导出 CSV（分块格式）=====
   function csvCell(v){v=String(v==null?"":v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}
   function splitNames(s){return (s||"").split(" · ").filter(Boolean).map(x=>{const i=x.indexOf("·");return i>0?[x.slice(0,i),x.slice(i+1)]:[x,""];});}
