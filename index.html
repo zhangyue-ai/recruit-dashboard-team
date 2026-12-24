@@ -470,20 +470,76 @@ window.REQ_HC = [{"code": "26CD001", "name": "游戏动画师", "unit": "美术�
     var t2=document.getElementById('posTable');
     if(t2){
       var pr=document.getElementById('posRange'); if(pr) pr.textContent='· 当周（推荐 / 面试 / 测试）';
-      var EX = window.POS_EXTRA || {pass:{},pending:{},hired:{},byConsult:{},week:''};
+      var EX = window.POS_EXTRA || {pass:{},pending:{},hired:{},byConsult:{},detail:{},week:''};
       var gx = function(o,c){ return (o && o[c]) || 0; };
+      var pcat = function(p){
+        p=String(p||'').replace(/\s/g,'');
+        if(/AI动画导演|动画导演/.test(p)) return 'AI动画导演';
+        if(/视频/.test(p)) return '游戏视频设计师';
+        if(/场景原画/.test(p)) return '场景原画设计师';
+        if(/原画/.test(p)||/美宣/.test(p)) return '角色原画';
+        if(/平面/.test(p)) return '游戏平面设计师';
+        if(/测试/.test(p)) return '游戏测试';
+        if(/H5/i.test(p)) return 'H5开发';
+        if(/动效|spine|特效|动画|编导|AIGC/i.test(p)) return '动效/动画';
+        if(/运维/.test(p)) return 'AI工具运维';
+        if(/安全/.test(p)) return '应用安全';
+        if(/运营/.test(p)) return '用户运营';
+        if(/策划/.test(p)) return '游戏策划';
+        if(/UI/i.test(p)) return 'UI设计';
+        if(/3D/i.test(p)) return '3D美术';
+        return p||'其他';
+      };
+      var prs = function(str){ return String(str||'').split(' · ').filter(Boolean).map(function(x){var i=x.indexOf('·');return i>0?{name:x.slice(0,i).trim(),pos:x.slice(i+1).trim()}:{name:x.trim(),pos:''};}); };
+      var DET = EX.detail || {};
+      var itvSrc = (T.week && T.week.itvNames) ? T.week.itvNames : ((P.week||{}).itvNames||null);
+      var testSrc = (T.weekTest) ? T.weekTest : ((P.weekTest)||null);
+      var bags = {};
+      var wlist = (T.rec ? ['章月','许可欣'] : ['章月']);
+      wlist.forEach(function(w){
+        var bag = bags[w] = {rec:{},itv:{},test:{},pass:{},pending:{},hired:{}};
+        var d = DET[w] || {};
+        ['rec','pass','pending','hired'].forEach(function(k){ Object.keys(d[k]||{}).forEach(function(c){ bag[k][c] = d[k][c]; }); });
+        var itvStr = '';
+        if(itvSrc && typeof itvSrc === 'object'){ itvStr = itvSrc[w==='章月' ? 'zm' : 'kx'] || ''; }
+        else if(typeof itvSrc === 'string' && w==='章月'){ itvStr = itvSrc; }
+        prs(itvStr).forEach(function(o){ var c=pcat(o.pos); bag.itv[c]=(bag.itv[c]||0)+1; });
+        if(testSrc){ var ts = (testSrc[w==='章月' ? 'zm' : 'kx']||{}).names || (w==='章月' ? testSrc.names : ''); prs(ts).forEach(function(o){ var c=pcat(o.pos); bag.test[c]=(bag.test[c]||0)+1; }); }
+      });
+      var prows = [];
+      wlist.forEach(function(w){
+        var bag = bags[w]; var cats = {};
+        ['rec','itv','test','pass','pending','hired'].forEach(function(k){ Object.keys(bag[k]).forEach(function(c){ cats[c]=1; }); });
+        Object.keys(cats).map(function(c){
+          return {w:w, c:c, rec:bag.rec[c]||0, itv:bag.itv[c]||0, test:bag.test[c]||0, pass:bag.pass[c]||0, pend:bag.pending[c]||0, hired:bag.hired[c]||0};
+        }).forEach(function(x){ prows.push(x); });
+      });
+      prows.sort(function(a,b){ if(a.w!==b.w) return a.w==='章月'?-1:1; return (b.rec+b.itv*2+b.test)-(a.rec+a.itv*2+a.test); });
+      var subFN = function(str){
+        return '<table style="width:100%;border-collapse:collapse;font-size:13px"><tr style="color:#8FA3B8;font-size:12px"><th style="text-align:left;padding:6px">岗位</th><th>本周推荐</th><th>本周面试</th><th>本周测试</th><th>本周面试通过</th><th>待入职</th><th>已入职</th></tr>'+
+          str+'</table>';
+      };
+      var zmRows = prows.filter(function(x){return x.w==='章月';}).map(function(x){
+        return '<tr style="border-top:1px solid #EEF2F7"><td style="padding:6px;font-weight:600">'+esc(x.c)+'</td><td style="text-align:center">'+x.rec+'</td><td style="text-align:center">'+x.itv+'</td><td style="text-align:center">'+x.test+'</td><td style="text-align:center;font-weight:700">'+x.pass+'</td><td style="text-align:center;font-weight:700">'+x.pend+'</td><td style="text-align:center;font-weight:700">'+x.hired+'</td></tr>';
+      }).join('');
+      var kxRows = prows.filter(function(x){return x.w==='许可欣';}).map(function(x){
+        return '<tr style="border-top:1px solid #EEF2F7"><td style="padding:6px;font-weight:600">'+esc(x.c)+'</td><td style="text-align:center">'+x.rec+'</td><td style="text-align:center">'+x.itv+'</td><td style="text-align:center">'+x.test+'</td><td style="text-align:center;font-weight:700">'+x.pass+'</td><td style="text-align:center;font-weight:700">'+x.pend+'</td><td style="text-align:center;font-weight:700">'+x.hired+'</td></tr>';
+      }).join('');
+      var bc = EX.byConsult || {};
+      var sumRows = '';
+      var partners = wlist.map(function(w){
+        var b = bags[w]; var sr=0,si=0,stt=0;
+        Object.keys(b.rec).forEach(function(c){sr+=b.rec[c];}); Object.keys(b.itv).forEach(function(c){si+=b.itv[c];}); Object.keys(b.test).forEach(function(c){stt+=b.test[c];});
+        return '<tr style="border-top:1px solid #EEF2F7"><td style="padding:6px;font-weight:600">'+w+'</td><td style="text-align:center">'+sr+'</td><td style="text-align:center">'+si+'</td><td style="text-align:center">'+stt+'</td><td style="text-align:center;font-weight:700">'+(((bc[w]||{}).pass)||0)+'</td><td style="text-align:center;font-weight:700">'+(((bc[w]||{}).pending)||0)+'</td><td style="text-align:center;font-weight:700">'+(((bc[w]||{}).hired)||0)+'</td></tr>';
+      }).join('');
       t2.innerHTML='<table style="width:100%;border-collapse:collapse;font-size:13px"><tr style="color:#8FA3B8;font-size:12px"><th style="text-align:left;padding:6px">岗位</th><th>总HC</th><th>剩余HC</th><th>本周推荐</th><th>本周面试</th><th>本周测试</th><th>本周面试通过</th><th>待入职</th><th>已入职</th><th>状态</th></tr>'+
         rows2.map(function(r){var st=r.test?'推进中':(r.itv?'面试中':(r.rec?'待初筛':'无进展'));var c=posCat(r.post);
           return '<tr style="border-top:1px solid #EEF2F7"><td style="padding:6px;font-weight:600">'+esc(r.post)+'</td><td style="text-align:center">'+(r.hc===''?'—':r.hc)+'</td><td style="text-align:center">'+(r.left===''?'—':r.left)+'</td><td style="text-align:center;font-weight:700">'+r.rec+'</td><td style="text-align:center;font-weight:700">'+r.itv+'</td><td style="text-align:center;font-weight:700">'+r.test+'</td><td style="text-align:center;font-weight:700">'+gx(EX.pass,c)+'</td><td style="text-align:center;font-weight:700">'+gx(EX.pending,c)+'</td><td style="text-align:center;font-weight:700">'+gx(EX.hired,c)+'</td><td style="text-align:center">'+st+'</td></tr>';}).join('')+
         '</table><div style="font-size:11px;color:#8FA3B8;margin-top:8px">口径：推荐=邀约台账（剔除初筛中）；面试=日历（按台账专员归属）；测试=测试跟进表（本周发出）；面试通过 / 待入职 / 已入职=邀约台账「结果」字段（本周 '+(EX.week||'')+'）</div>'+
-        '<div style="font-size:13px;font-weight:700;margin:16px 0 8px">👥 顾问本周情况</div>'+
-        '<table style="width:100%;border-collapse:collapse;font-size:13px"><tr style="color:#8FA3B8;font-size:12px"><th style="text-align:left;padding:6px">顾问</th><th>本周推荐</th><th>本周面试</th><th>本周测试</th><th>本周面试通过</th><th>待入职</th><th>已入职</th></tr>'+
-        ((T.rec?[['章月','zm'],['许可欣','kx']]:[['章月','zm']])).map(function(p){var w=p[0],k=p[1];var bc=(EX.byConsult||{})[w]||{pass:0,pending:0,hired:0};
-          var recN=(T.rec&&T.rec[k==='zm'?'zhangyue':'kexin']&&T.rec[k==='zm'?'zhangyue':'kexin'].total)||((P.week&&(P.week.days||[]).reduce(function(a,x){return a+(x.n||0);},0))||0);
-          var itvN=((T.week||{}).itv||{})[k]||((P.week||{}).itv)||0;
-          var tN=((T.weekTest||{})[k]||{}).total||((P.weekTest||{}).total)||0;
-          return '<tr style="border-top:1px solid #EEF2F7"><td style="padding:6px;font-weight:600">'+w+'</td><td style="text-align:center">'+recN+'</td><td style="text-align:center">'+itvN+'</td><td style="text-align:center">'+tN+'</td><td style="text-align:center;font-weight:700">'+(bc.pass||0)+'</td><td style="text-align:center;font-weight:700">'+(bc.pending||0)+'</td><td style="text-align:center;font-weight:700">'+(bc.hired||0)+'</td></tr>';}).join('')+
-        '</table>';
+        '<div style="font-size:13px;font-weight:700;margin:16px 0 8px">👥 顾问本周情况 · 按岗位</div>'+
+        '<table style="width:100%;border-collapse:collapse;font-size:13px"><tr style="color:#8FA3B8;font-size:12px"><th style="text-align:left;padding:6px">顾问 / 岗位</th><th>本周推荐</th><th>本周面试</th><th>本周测试</th><th>本周面试通过</th><th>待入职</th><th>已入职</th></tr>'+
+        prows.map(function(x){ return '<tr style="border-top:1px solid #EEF2F7"><td style="padding:6px;font-weight:600">'+x.w+' · '+esc(x.c)+'</td><td style="text-align:center">'+x.rec+'</td><td style="text-align:center">'+x.itv+'</td><td style="text-align:center">'+x.test+'</td><td style="text-align:center;font-weight:700">'+x.pass+'</td><td style="text-align:center;font-weight:700">'+x.pend+'</td><td style="text-align:center;font-weight:700">'+x.hired+'</td></tr>'; }).join('')+
+        sumRows + partners + '</table>';
     }
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run); else run();
