@@ -470,9 +470,20 @@ window.REQ_HC = [{"code": "26CD001", "name": "游戏动画师", "unit": "美术�
     var t2=document.getElementById('posTable');
     if(t2){
       var pr=document.getElementById('posRange'); if(pr) pr.textContent='· 当周（推荐 / 面试 / 测试）';
-      t2.innerHTML='<table style="width:100%;border-collapse:collapse;font-size:13px"><tr style="color:#8FA3B8;font-size:12px"><th style="text-align:left;padding:6px">岗位</th><th>总HC</th><th>剩余HC</th><th>本周推荐</th><th>本周面试</th><th>本周测试</th><th>状态</th></tr>'+
-        rows2.map(function(r){var st=r.test?'推进中':(r.itv?'面试中':(r.rec?'待初筛':'无进展'));return '<tr style="border-top:1px solid #EEF2F7"><td style="padding:6px;font-weight:600">'+esc(r.post)+'</td><td style="text-align:center">'+(r.hc===''?'—':r.hc)+'</td><td style="text-align:center">'+(r.left===''?'—':r.left)+'</td><td style="text-align:center;font-weight:700">'+r.rec+'</td><td style="text-align:center;font-weight:700">'+r.itv+'</td><td style="text-align:center;font-weight:700">'+r.test+'</td><td style="text-align:center">'+st+'</td></tr>';}).join('')+
-        '</table><div style="font-size:11px;color:#8FA3B8;margin-top:8px">口径：推荐=邀约台账（剔除初筛中）；面试=日历（按台账专员归属）；测试=测试跟进表（本周发出）</div>';
+      var EX = window.POS_EXTRA || {pass:{},pending:{},hired:{},byConsult:{},week:''};
+      var gx = function(o,c){ return (o && o[c]) || 0; };
+      t2.innerHTML='<table style="width:100%;border-collapse:collapse;font-size:13px"><tr style="color:#8FA3B8;font-size:12px"><th style="text-align:left;padding:6px">岗位</th><th>总HC</th><th>剩余HC</th><th>本周推荐</th><th>本周面试</th><th>本周测试</th><th>本周面试通过</th><th>待入职</th><th>已入职</th><th>状态</th></tr>'+
+        rows2.map(function(r){var st=r.test?'推进中':(r.itv?'面试中':(r.rec?'待初筛':'无进展'));var c=posCat(r.post);
+          return '<tr style="border-top:1px solid #EEF2F7"><td style="padding:6px;font-weight:600">'+esc(r.post)+'</td><td style="text-align:center">'+(r.hc===''?'—':r.hc)+'</td><td style="text-align:center">'+(r.left===''?'—':r.left)+'</td><td style="text-align:center;font-weight:700">'+r.rec+'</td><td style="text-align:center;font-weight:700">'+r.itv+'</td><td style="text-align:center;font-weight:700">'+r.test+'</td><td style="text-align:center;font-weight:700">'+gx(EX.pass,c)+'</td><td style="text-align:center;font-weight:700">'+gx(EX.pending,c)+'</td><td style="text-align:center;font-weight:700">'+gx(EX.hired,c)+'</td><td style="text-align:center">'+st+'</td></tr>';}).join('')+
+        '</table><div style="font-size:11px;color:#8FA3B8;margin-top:8px">口径：推荐=邀约台账（剔除初筛中）；面试=日历（按台账专员归属）；测试=测试跟进表（本周发出）；面试通过 / 待入职 / 已入职=邀约台账「结果」字段（本周 '+(EX.week||'')+'）</div>'+
+        '<div style="font-size:13px;font-weight:700;margin:16px 0 8px">👥 顾问本周情况</div>'+
+        '<table style="width:100%;border-collapse:collapse;font-size:13px"><tr style="color:#8FA3B8;font-size:12px"><th style="text-align:left;padding:6px">顾问</th><th>本周推荐</th><th>本周面试</th><th>本周测试</th><th>本周面试通过</th><th>待入职</th><th>已入职</th></tr>'+
+        ((T.rec?[['章月','zm'],['许可欣','kx']]:[['章月','zm']])).map(function(p){var w=p[0],k=p[1];var bc=(EX.byConsult||{})[w]||{pass:0,pending:0,hired:0};
+          var recN=(T.rec&&T.rec[k==='zm'?'zhangyue':'kexin']&&T.rec[k==='zm'?'zhangyue':'kexin'].total)||((P.week&&(P.week.days||[]).reduce(function(a,x){return a+(x.n||0);},0))||0);
+          var itvN=((T.week||{}).itv||{})[k]||((P.week||{}).itv)||0;
+          var tN=((T.weekTest||{})[k]||{}).total||((P.weekTest||{}).total)||0;
+          return '<tr style="border-top:1px solid #EEF2F7"><td style="padding:6px;font-weight:600">'+w+'</td><td style="text-align:center">'+recN+'</td><td style="text-align:center">'+itvN+'</td><td style="text-align:center">'+tN+'</td><td style="text-align:center;font-weight:700">'+(bc.pass||0)+'</td><td style="text-align:center;font-weight:700">'+(bc.pending||0)+'</td><td style="text-align:center;font-weight:700">'+(bc.hired||0)+'</td></tr>';}).join('')+
+        '</table>';
     }
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run); else run();
