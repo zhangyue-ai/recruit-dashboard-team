@@ -137,6 +137,14 @@
 <div class="grid g4" id="hireMonths"></div>
 <div class="card" id="hireBars" style="margin-top:14px"></div>
 
+
+<h2>📌 需求情况 <span class="who" id="reqRange"></span></h2>
+<div class="grid g4" id="reqKpi"></div>
+<div class="card" id="reqTable" style="margin-top:14px"></div>
+
+<h2>📊 岗位进度 <span class="who" id="posRange"></span></h2>
+<div class="card" id="posTable"></div>
+
 <h2>🕐 每日节奏</h2>
 <div class="tl" id="timeline"></div>
 
@@ -386,5 +394,91 @@
   renderUpcoming();
 
 </script>
+
+<script>
+/* ===== 需求情况 / 岗位进度（数据源：招聘数据管理·招聘需求表） ===== */
+window.REQ_HC = [{"code": "26CD001", "name": "游戏动画师", "unit": "美术中台", "prio": "暂停", "hc": 1, "hired": 0, "left": 1, "rec": 53, "itv": 1, "test": 20, "offer": 0, "hr": "许可欣", "risk": "替补", "level": "P3"}, {"code": "26CD002", "name": "游戏APM", "unit": "美术中台", "prio": "取消", "hc": 0, "hired": 0, "left": 0, "rec": 0, "itv": 0, "test": 0, "offer": 0, "hr": "章月", "risk": "", "level": "P1"}, {"code": "26CD003", "name": "游戏视频广告设计师", "unit": "发行部", "prio": "结束", "hc": 6, "hired": 6, "left": 0, "rec": 33, "itv": 7, "test": 15, "offer": 1, "hr": "张亚男", "risk": "", "level": "P3"}, {"code": "26CD004", "name": "角色原画-MC", "unit": "美术中台", "prio": "结束", "hc": 1, "hired": 1, "left": 0, "rec": 15, "itv": 3, "test": 3, "offer": 0, "hr": "章月", "risk": "", "level": "P4"}, {"code": "26CD005", "name": "角色原画-MF", "unit": "美术中台", "prio": "结束", "hc": 1, "hired": 1, "left": 0, "rec": 29, "itv": 4, "test": 6, "offer": 1, "hr": "许可欣、章月", "risk": "", "level": "P3"}, {"code": "26CD006", "name": "游戏场景原画组长", "unit": "美术中台", "prio": "结束", "hc": 1, "hired": 0, "left": 1, "rec": 6, "itv": 2, "test": 4, "offer": 0, "hr": "章月", "risk": "", "level": "M1"}, {"code": "26CD007", "name": "UnityUi动效师", "unit": "C项目", "prio": "结束", "hc": 0, "hired": 0, "left": 0, "rec": 2, "itv": 0, "test": 0, "offer": 0, "hr": "许可欣", "risk": "", "level": "P3"}, {"code": "26CD008", "name": "游戏用户运营（客服）主管", "unit": "C项目", "prio": "P2常规", "hc": 1, "hired": 0, "left": 1, "rec": 12, "itv": 5, "test": 0, "offer": 0, "hr": "许可欣", "risk": "", "level": "M1"}, {"code": "26CD009", "name": "角色原画组长-C", "unit": "C项目", "prio": "结束", "hc": 1, "hired": 1, "left": 0, "rec": 2, "itv": 1, "test": 0, "offer": 1, "hr": "张亚男", "risk": "", "level": "M1"}, {"code": "26CD010", "name": "主美/美术总监\n", "unit": "C项目", "prio": "暂停", "hc": 1, "hired": 0, "left": 1, "rec": 25, "itv": 6, "test": 4, "offer": 0, "hr": "许可欣、章月", "risk": "", "level": "M3"}, {"code": "26CD011", "name": "游戏策划师", "unit": "C项目", "prio": "暂停", "hc": 2, "hired": 1, "left": 1, "rec": 75, "itv": 24, "test": 2, "offer": 0, "hr": "许可欣", "risk": "", "level": "P1、P3"}, {"code": "26CD012", "name": "游戏AI原画师", "unit": "美术中台", "prio": "结束", "hc": 1, "hired": 0, "left": 1, "rec": 7, "itv": 3, "test": 2, "offer": 1, "hr": "许可欣", "risk": "", "level": "P3"}, {"code": "26CD013", "name": "游戏动效组长", "unit": "C项目", "prio": "结束", "hc": 1, "hired": 2, "left": -1, "rec": 1, "itv": 1, "test": 0, "offer": 0, "hr": "许可欣", "risk": "", "level": "M1"}, {"code": "26CD014", "name": "游戏项目管理", "unit": "C项目", "prio": "结束", "hc": 1, "hired": 1, "left": 0, "rec": 13, "itv": 4, "test": 0, "offer": 0, "hr": "许可欣", "risk": "", "level": "M1"}, {"code": "26CD015", "name": "测试实习生", "unit": "C项目", "prio": "结束", "hc": 2, "hired": 2, "left": 0, "rec": 0, "itv": 0, "test": 0, "offer": 2, "hr": "许可欣", "risk": "", "level": "实习"}, {"code": "26CD016", "name": "游戏测试工程师", "unit": "C项目", "prio": "结束", "hc": 2, "hired": 2, "left": 0, "rec": 16, "itv": 6, "test": 0, "offer": 0, "hr": "许可欣", "risk": "", "level": "P2"}, {"code": "26CD017", "name": "3D美术地编", "unit": "发行部", "prio": "结束", "hc": 1, "hired": 1, "left": 0, "rec": 7, "itv": 2, "test": 2, "offer": 1, "hr": "章月", "risk": "", "level": "P4"}, {"code": "26CD018", "name": "游戏美术宣传设计师", "unit": "美术中台", "prio": "结束", "hc": 1, "hired": 1, "left": 0, "rec": 31, "itv": 3, "test": 4, "offer": 1, "hr": "章月", "risk": "", "level": "P4"}, {"code": "26CD019", "name": "游戏APM", "unit": "美术中台", "prio": "结束", "hc": 1, "hired": 0, "left": 1, "rec": 29, "itv": 11, "test": 0, "offer": 0, "hr": "章月、许可欣", "risk": "", "level": "P4"}, {"code": "26CD020", "name": "游戏角色原画组长-Nova", "unit": "美术中台", "prio": "暂停", "hc": 1, "hired": 0, "left": 1, "rec": 6, "itv": 2, "test": 2, "offer": 0, "hr": "章月、许可欣", "risk": "", "level": "M1"}, {"code": "26CD021", "name": "游戏测试工程师", "unit": "C项目", "prio": "结束", "hc": 1, "hired": 1, "left": 0, "rec": 13, "itv": 3, "test": 0, "offer": 1, "hr": "许可欣", "risk": "", "level": "P1"}, {"code": "26CD022", "name": "游戏3D模型实习生", "unit": "美术中台", "prio": "结束", "hc": 2, "hired": 2, "left": 0, "rec": 8, "itv": 2, "test": 0, "offer": 2, "hr": "章月", "risk": "", "level": "实习"}, {"code": "26CD023", "name": "unity技术专家", "unit": "C项目", "prio": "结束", "hc": 1, "hired": 1, "left": 0, "rec": 28, "itv": 12, "test": 0, "offer": 1, "hr": "许可欣", "risk": "", "level": "P5"}, {"code": "26CD025", "name": "H5试玩开发", "unit": "发行部", "prio": "结束", "hc": 1, "hired": 1, "left": 0, "rec": 18, "itv": 9, "test": 0, "offer": 1, "hr": "章月", "risk": "", "level": "P3"}, {"code": "26CD033", "name": "游戏系统策划-中级", "unit": "C项目", "prio": "结束", "hc": 1, "hired": 1, "left": 0, "rec": 25, "itv": 3, "test": 0, "offer": 1, "hr": "章月、许可欣", "risk": "", "level": "P3、P4"}, {"code": "26CD034", "name": "游戏内容策划", "unit": "C项目", "prio": "结束", "hc": 1, "hired": 1, "left": 0, "rec": 27, "itv": 1, "test": 3, "offer": 0, "hr": "章月", "risk": "", "level": "P3"}, {"code": "26CD035", "name": "游戏视频设计师", "unit": "发行部", "prio": "结束", "hc": 6, "hired": 6, "left": 0, "rec": 32, "itv": 14, "test": 9, "offer": 5, "hr": "许可欣", "risk": "", "level": "P3"}, {"code": "26CD036", "name": "游戏平面广告设计师", "unit": "发行部", "prio": "结束", "hc": 4, "hired": 3, "left": 1, "rec": 82, "itv": 9, "test": 24, "offer": 3, "hr": "许可欣", "risk": "", "level": "P3"}, {"code": "26CD037", "name": "游戏角色原画师-MC", "unit": "美术中台", "prio": "暂停", "hc": 1, "hired": 0, "left": 1, "rec": 75, "itv": 2, "test": 5, "offer": 0, "hr": "章月", "risk": "替补", "level": "P3"}, {"code": "26CD038", "name": "服务器开发工程师", "unit": "程序中台", "prio": "结束", "hc": 1, "hired": 1, "left": 0, "rec": 21, "itv": 5, "test": 0, "offer": 1, "hr": "", "risk": "替补", "level": "P4"}, {"code": "26CD041", "name": "游戏场景原画", "unit": "C项目", "prio": "结束", "hc": 1, "hired": 1, "left": 0, "rec": 28, "itv": 2, "test": 3, "offer": 1, "hr": "章月", "risk": "", "level": "P3"}, {"code": "26CD042", "name": "游戏场景原画", "unit": "美术中台", "prio": "结束", "hc": 1, "hired": 1, "left": 0, "rec": 37, "itv": 1, "test": 10, "offer": 1, "hr": "章月", "risk": "", "level": "P3"}, {"code": "26CD043", "name": "游戏项目管理", "unit": "C项目", "prio": "暂停", "hc": 1, "hired": 0, "left": 1, "rec": 8, "itv": 6, "test": 0, "offer": 1, "hr": "许可欣", "risk": "", "level": "P3"}, {"code": "26CD044", "name": "游戏UI设计师", "unit": "美术中台", "prio": "结束", "hc": 2, "hired": 2, "left": 0, "rec": 50, "itv": 16, "test": 11, "offer": 2, "hr": "章月", "risk": "", "level": "P3"}, {"code": "26CD045", "name": "游戏动效设计师", "unit": "美术中台", "prio": "结束", "hc": 1, "hired": 1, "left": 0, "rec": 8, "itv": 1, "test": 0, "offer": 0, "hr": "许可欣", "risk": "", "level": "P3"}, {"code": "26CD046", "name": "游戏角色动画设计师", "unit": "美术中台", "prio": "结束", "hc": 1, "hired": 1, "left": 0, "rec": 15, "itv": 3, "test": 2, "offer": 1, "hr": "许可欣", "risk": "", "level": "P3"}, {"code": "26CD047", "name": "游戏数据分析师", "unit": "C项目", "prio": "暂停", "hc": 1, "hired": 0, "left": 1, "rec": 107, "itv": 15, "test": 0, "offer": 0, "hr": "章月", "risk": "", "level": "P2"}, {"code": "26CD050", "name": "图标原画师-MC", "unit": "美术中台", "prio": "结束", "hc": 1, "hired": 1, "left": 0, "rec": 16, "itv": 3, "test": 7, "offer": 1, "hr": "许可欣", "risk": "", "level": "P2"}, {"code": "26CD052", "name": "游戏平面实习生", "unit": "发行部", "prio": "结束", "hc": 1, "hired": 1, "left": 0, "rec": 23, "itv": 5, "test": 13, "offer": 1, "hr": "章月", "risk": "", "level": "实习"}, {"code": "26CD053", "name": "H5试玩开发组长", "unit": "发行部", "prio": "结束", "hc": 1, "hired": 1, "left": 0, "rec": 28, "itv": 18, "test": 0, "offer": 1, "hr": "章月", "risk": "", "level": "M1"}, {"code": "26CD054", "name": "游戏测试工程师", "unit": "C项目", "prio": "结束", "hc": 1, "hired": 1, "left": 0, "rec": 10, "itv": 9, "test": 0, "offer": 1, "hr": "许可欣", "risk": "", "level": "P2"}, {"code": "26CD055", "name": "游戏场景原画", "unit": "美术中台", "prio": "结束", "hc": 1, "hired": 0, "left": 1, "rec": 11, "itv": 1, "test": 1, "offer": 2, "hr": "章月", "risk": "", "level": "P3"}, {"code": "26CD057", "name": "游戏角色原画师", "unit": "美术中台", "prio": "暂停", "hc": 1, "hired": 0, "left": 1, "rec": 72, "itv": 0, "test": 6, "offer": 0, "hr": "章月", "risk": "", "level": "P3"}, {"code": "26CD058", "name": "AIGC编导", "unit": "发行部", "prio": "结束", "hc": 2, "hired": 2, "left": 0, "rec": 34, "itv": 12, "test": 8, "offer": 1, "hr": "章月", "risk": "", "level": "P3"}, {"code": "26CD059", "name": "服务端开发工程师", "unit": "程序中台", "prio": "结束", "hc": 1, "hired": 1, "left": 0, "rec": 60, "itv": 21, "test": 0, "offer": 1, "hr": "许可欣", "risk": "", "level": "P3"}, {"code": "26CD060", "name": "游戏测试工程师", "unit": "C项目", "prio": "结束", "hc": 1, "hired": 0, "left": 1, "rec": 75, "itv": 26, "test": 0, "offer": 1, "hr": "许可欣", "risk": "", "level": "P3"}, {"code": "26CD061", "name": "游戏视频设计师", "unit": "发行部", "prio": "暂停", "hc": 1, "hired": 1, "left": 0, "rec": 3, "itv": 0, "test": 1, "offer": 0, "hr": "章月", "risk": "", "level": "P3"}, {"code": "26CD063", "name": "行政专员", "unit": "人事行政", "prio": "结束", "hc": 1, "hired": 1, "left": 0, "rec": 33, "itv": 13, "test": 0, "offer": 0, "hr": "许可欣", "risk": "", "level": "P1、P3"}, {"code": "26CD065", "name": "游戏素材组长", "unit": "发行部", "prio": "P0紧急", "hc": 1, "hired": 0, "left": 1, "rec": 22, "itv": 10, "test": 9, "offer": 0, "hr": "章月、许可欣", "risk": "", "level": "M1"}, {"code": "26CD066", "name": "游戏视频设计师", "unit": "发行部", "prio": "结束", "hc": 1, "hired": 1, "left": 0, "rec": 22, "itv": 2, "test": 7, "offer": 1, "hr": "章月", "risk": "", "level": "P3"}, {"code": "26CD068", "name": "3D模型实习生", "unit": "美术中台", "prio": "结束", "hc": 1, "hired": 1, "left": 0, "rec": 0, "itv": 0, "test": 0, "offer": 0, "hr": "许可欣", "risk": "", "level": "实习"}, {"code": "26CD070", "name": "游戏场景原画设计师", "unit": "C项目", "prio": "P0紧急", "hc": 1, "hired": 0, "left": 1, "rec": 33, "itv": 1, "test": 6, "offer": 0, "hr": "许可欣、章月", "risk": "", "level": "P3"}, {"code": "26CD073", "name": "AI工具运维工程师", "unit": "程序中台", "prio": "P0紧急", "hc": 1, "hired": 0, "left": 1, "rec": 33, "itv": 12, "test": 0, "offer": 0, "hr": "许可欣", "risk": "", "level": "P3"}, {"code": "26CD074", "name": "安全高级应用工程师", "unit": "程序中台", "prio": "P2常规", "hc": 1, "hired": 0, "left": 1, "rec": 12, "itv": 5, "test": 0, "offer": 0, "hr": "许可欣", "risk": "", "level": "P2"}, {"code": "26CD075", "name": "AI Native 游戏质量工程师", "unit": "C项目", "prio": "P2常规", "hc": 1, "hired": 0, "left": 1, "rec": 8, "itv": 4, "test": 0, "offer": 0, "hr": "章月、许可欣", "risk": "", "level": "M1"}, {"code": "26CD080", "name": "游戏特效组长", "unit": "C项目", "prio": "P1重点", "hc": 1, "hired": 0, "left": 1, "rec": 10, "itv": 0, "test": 4, "offer": 0, "hr": "许可欣", "risk": "", "level": "M1"}, {"code": "26CD081", "name": "游戏平面实习生", "unit": "发行部", "prio": "结束", "hc": 1, "hired": 0, "left": 1, "rec": 28, "itv": 5, "test": 10, "offer": 0, "hr": "章月", "risk": "", "level": "实习"}, {"code": "26CD082", "name": "游戏视频设计师", "unit": "发行部", "prio": "P2常规", "hc": 5, "hired": 0, "left": 5, "rec": 23, "itv": 4, "test": 14, "offer": 0, "hr": "章月", "risk": "", "level": "P3"}, {"code": "26CD085", "name": "AI动画导演", "unit": "发行部", "prio": "P2常规", "hc": 2, "hired": 0, "left": 2, "rec": 10, "itv": 3, "test": 1, "offer": 0, "hr": "章月", "risk": "", "level": "P2"}, {"code": "26CD086", "name": "游戏视频设计师", "unit": "发行部", "prio": "P1重点", "hc": 2, "hired": 0, "left": 2, "rec": 10, "itv": 2, "test": 4, "offer": 0, "hr": "章月", "risk": "", "level": "P3"}, {"code": "26CD087", "name": "游戏特效设计师", "unit": "C项目", "prio": "已offer", "hc": 1, "hired": 0, "left": 1, "rec": 2, "itv": 2, "test": 1, "offer": 1, "hr": "许可欣", "risk": "", "level": "P3"}];
+(function(){
+  function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+  function posCat(p){
+    p=String(p||'').replace(/\s/g,'');
+    if(/AI动画导演|动画导演/.test(p)) return 'AI动画导演';
+    if(/视频/.test(p)) return '游戏视频设计师';
+    if(/场景原画/.test(p)) return '场景原画设计师';
+    if(/原画/.test(p)) return '角色原画';
+    if(/平面/.test(p)) return '游戏平面设计师';
+    if(/测试/.test(p)) return '游戏测试';
+    if(/H5/i.test(p)) return 'H5开发';
+    if(/动效|spine|特效|动画|编导|AIGC/i.test(p)) return '动效/动画';
+    if(/运维/.test(p)) return 'AI工具运维';
+    if(/安全/.test(p)) return '应用安全';
+    if(/运营/.test(p)) return '用户运营';
+    if(/策划/.test(p)) return '游戏策划';
+    if(/UI/i.test(p)) return 'UI设计';
+    if(/3D/i.test(p)) return '3D美术';
+    return p||'其他';
+  }
+  function pairs(str){return String(str||'').split(' · ').filter(Boolean).map(function(x){var i=x.indexOf('·');return i>0?{name:x.slice(0,i).trim(),pos:x.slice(i+1).trim()}:{name:x.trim(),pos:''};});}
+  function run(){
+    var HC = window.REQ_HC||[];
+    var T = window.TEAM_DATA||{}, P = window.P_DATA||{}, D = window.TODAY_DATA||{};
+    var act = HC.filter(function(x){return x.left>0 && ['P0紧急','P1重点','P2常规','P3低优先级'].indexOf(x.prio)>=0;});
+    var hi = act.filter(function(x){return x.prio==='P0紧急';}).length;
+    var pause = HC.filter(function(x){return x.prio==='暂停';}).length;
+    var totHc = act.reduce(function(a,x){return a+x.hc;},0);
+    var totLeft = act.reduce(function(a,x){return a+x.left;},0);
+    var k1=document.getElementById('reqKpi');
+    if(k1){
+      document.getElementById('reqRange').textContent = '· 招聘数据管理 · 招聘需求表';
+      k1.innerHTML = [
+        ['在招岗位', act.length, '个 · P0 '+hi+' 个 · 暂停 '+pause+' 个'],
+        ['在招总 HC', totHc, '人'],
+        ['已入职', act.reduce(function(a,x){return a+x.hired;},0), '本需求累计（多为新需求）'],
+        ['剩余 HC', totLeft, '人 待招']
+      ].map(function(a){return '<div class="card"><div style="font-size:12px;color:#8FA3B8">'+a[0]+'</div><div style="font-size:26px;font-weight:700">'+a[1]+'</div><div style="font-size:11px;color:#8FA3B8">'+a[2]+'</div></div>';}).join('');
+    }
+    var tb=document.getElementById('reqTable');
+    if(tb){
+      var rank={'P0紧急':0,'P1重点':1,'P2常规':2,'P3低优先级':3};
+      var rows=act.slice().sort(function(a,b){return (rank[a.prio]-rank[b.prio])||(b.left-a.left);});
+      tb.innerHTML='<table style="width:100%;border-collapse:collapse;font-size:13px"><tr style="color:#8FA3B8;font-size:12px"><th style="text-align:left;padding:6px">岗位</th><th>优先级</th><th>总HC</th><th>已入职</th><th>剩余HC</th><th>推荐</th><th>面试</th><th>测试</th><th>Offer</th><th>HR</th></tr>'+
+        rows.map(function(x){return '<tr style="border-top:1px solid #EEF2F7"><td style="padding:6px;font-weight:600">'+esc(String(x.name).replace(/\n/g,''))+'</td><td style="text-align:center">'+esc(x.prio)+'</td><td style="text-align:center">'+x.hc+'</td><td style="text-align:center">'+x.hired+'</td><td style="text-align:center;color:#e5484d;font-weight:700">'+x.left+'</td><td style="text-align:center">'+x.rec+'</td><td style="text-align:center">'+x.itv+'</td><td style="text-align:center">'+x.test+'</td><td style="text-align:center">'+x.offer+'</td><td style="text-align:center">'+esc(x.hr)+'</td></tr>';}).join('')+
+        '</table>';
+    }
+    // ===== 岗位进度 =====
+    var A={};
+    function g(c){return A[c]=A[c]||{rec:0,itv:0,test:0};}
+    var recSrc = (T.rec && T.rec.zhangyue) ? [T.rec.zhangyue, T.rec.kexin] : null;
+    if(recSrc){
+      recSrc.forEach(function(w){ if(!w) return; (w.byPos||[]).forEach(function(p){ g(posCat(p[0])).rec += p[1]; }); });
+    } else if(D.recommendations && D.recommendations.detail){
+      String(D.recommendations.detail).split(' / ').forEach(function(seg){
+        var m=seg.trim().match(/^(.*?)\s+(\d+)$/); if(m){ g(posCat(m[1])).rec += +m[2]; }
+      });
+    }
+    var itvs = T.week ? (T.week.itvNames||{}) : ((P.week||{}).itvNames ? (P.week||{}).itvNames : null);
+    if(itvs && typeof itvs==='object'){ ['zm','kx'].forEach(function(w){ pairs(itvs[w]).forEach(function(o){ g(posCat(o.pos)).itv++; }); }); }
+    else if(typeof itvs==='string'){ pairs(itvs).forEach(function(o){ g(posCat(o.pos)).itv++; }); }
+    var wt = T.weekTest ? T.weekTest : (P.weekTest||{});
+    ['zm','kx'].forEach(function(w){ if(wt[w] && wt[w].names) pairs(wt[w].names).forEach(function(o){ g(posCat(o.pos)).test++; }); });
+    if(wt.names) pairs(wt.names).forEach(function(o){ g(posCat(o.pos)).test++; });
+
+    var used={}; var rows2=[];
+    act.forEach(function(x){ var c=posCat(x.name); used[c]=1; var a=A[c]||{rec:0,itv:0,test:0}; rows2.push({post:String(x.name).replace(/\n/g,''),prio:x.prio,hc:x.hc,left:x.left,rec:a.rec,itv:a.itv,test:a.test}); });
+    Object.keys(A).forEach(function(c){ if(used[c]) return; var a=A[c]; if(!a.rec&&!a.itv&&!a.test) return; rows2.push({post:c,prio:'',hc:'',left:'',rec:a.rec,itv:a.itv,test:a.test}); });
+    rows2.sort(function(x,y){ return (y.rec+y.itv*2+y.test*2)-(x.rec+x.itv*2+x.test*2); });
+    var t2=document.getElementById('posTable');
+    if(t2){
+      var pr=document.getElementById('posRange'); if(pr) pr.textContent='· 当周（推荐 / 面试 / 测试）';
+      t2.innerHTML='<table style="width:100%;border-collapse:collapse;font-size:13px"><tr style="color:#8FA3B8;font-size:12px"><th style="text-align:left;padding:6px">岗位</th><th>总HC</th><th>剩余HC</th><th>本周推荐</th><th>本周面试</th><th>本周测试</th><th>状态</th></tr>'+
+        rows2.map(function(r){var st=r.test?'推进中':(r.itv?'面试中':(r.rec?'待初筛':'无进展'));return '<tr style="border-top:1px solid #EEF2F7"><td style="padding:6px;font-weight:600">'+esc(r.post)+'</td><td style="text-align:center">'+(r.hc===''?'—':r.hc)+'</td><td style="text-align:center">'+(r.left===''?'—':r.left)+'</td><td style="text-align:center;font-weight:700">'+r.rec+'</td><td style="text-align:center;font-weight:700">'+r.itv+'</td><td style="text-align:center;font-weight:700">'+r.test+'</td><td style="text-align:center">'+st+'</td></tr>';}).join('')+
+        '</table><div style="font-size:11px;color:#8FA3B8;margin-top:8px">口径：推荐=邀约台账（剔除初筛中）；面试=日历（按台账专员归属）；测试=测试跟进表（本周发出）</div>';
+    }
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run); else run();
+  setTimeout(run, 600);
+})();
+</script>
+
 </body>
 </html>
