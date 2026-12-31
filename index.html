@@ -528,12 +528,15 @@ window.REQ_HC = [{"code": "26CD001", "name": "游戏动画师", "unit": "美术�
         return '<tr style="border-top:1px solid #EEF2F7"><td style="padding:6px;font-weight:600">'+esc(x.c)+'</td><td style="text-align:center">'+x.rec+'</td><td style="text-align:center">'+x.itv+'</td><td style="text-align:center">'+x.test+'</td><td style="text-align:center;font-weight:700">'+x.pass+'</td><td style="text-align:center;font-weight:700">'+x.pend+'</td><td style="text-align:center;font-weight:700">'+x.hired+'</td></tr>';
       }).join('');
       var bc = EX.byConsult || {};
-      var sumRows = '';
+      var pTot = {rec:0,itv:0,test:0,pass:0,pend:0,hired:0};
       var partners = wlist.map(function(w){
         var b = bags[w]; var sr=0,si=0,stt=0;
         Object.keys(b.rec).forEach(function(c){sr+=b.rec[c];}); Object.keys(b.itv).forEach(function(c){si+=b.itv[c];}); Object.keys(b.test).forEach(function(c){stt+=b.test[c];});
-        return '<tr style="border-top:1px solid #EEF2F7"><td style="padding:6px;font-weight:600">'+w+'</td><td style="text-align:center">'+sr+'</td><td style="text-align:center">'+si+'</td><td style="text-align:center">'+stt+'</td><td style="text-align:center;font-weight:700">'+(((bc[w]||{}).pass)||0)+'</td><td style="text-align:center;font-weight:700">'+(((bc[w]||{}).pending)||0)+'</td><td style="text-align:center;font-weight:700">'+(((bc[w]||{}).hired)||0)+'</td></tr>';
+        var pw=((bc[w]||{}).pass)||0, pe=((bc[w]||{}).pending)||0, hd=((bc[w]||{}).hired)||0;
+        pTot.rec+=sr; pTot.itv+=si; pTot.test+=stt; pTot.pass+=pw; pTot.pend+=pe; pTot.hired+=hd;
+        return '<tr style="border-top:1px solid #DCE7F2;background:#F7FAFD"><td style="padding:6px;font-weight:600">'+w+'</td><td style="text-align:center;color:#8FA3B8">小计</td><td style="text-align:center;font-weight:700">'+sr+'</td><td style="text-align:center;font-weight:700">'+si+'</td><td style="text-align:center;font-weight:700">'+stt+'</td><td style="text-align:center;font-weight:700">'+pw+'</td><td style="text-align:center;font-weight:700">'+pe+'</td><td style="text-align:center;font-weight:700">'+hd+'</td></tr>';
       }).join('');
+      var sumRows = '<tr style="border-top:2px solid #CBD5E1;background:#EAF2FB;font-weight:700"><td style="padding:6px">合计</td><td style="text-align:center;color:#8FA3B8">—</td><td style="text-align:center">'+pTot.rec+'</td><td style="text-align:center">'+pTot.itv+'</td><td style="text-align:center">'+pTot.test+'</td><td style="text-align:center">'+pTot.pass+'</td><td style="text-align:center">'+pTot.pend+'</td><td style="text-align:center">'+pTot.hired+'</td></tr>';
       t2.innerHTML='<table style="width:100%;border-collapse:collapse;font-size:13px"><tr style="color:#8FA3B8;font-size:12px"><th style="text-align:left;padding:6px">岗位</th><th>总HC</th><th>剩余HC</th><th>本周推荐</th><th>本周面试</th><th>本周测试</th><th>本周面试通过</th><th>待入职</th><th>已入职</th><th>状态</th></tr>'+
         rows2.map(function(r){var st=r.test?'推进中':(r.itv?'面试中':(r.rec?'待初筛':'无进展'));var c=posCat(r.post);
           return '<tr style="border-top:1px solid #EEF2F7"><td style="padding:6px;font-weight:600">'+esc(r.post)+'</td><td style="text-align:center">'+(r.hc===''?'—':r.hc)+'</td><td style="text-align:center">'+(r.left===''?'—':r.left)+'</td><td style="text-align:center;font-weight:700">'+r.rec+'</td><td style="text-align:center;font-weight:700">'+r.itv+'</td><td style="text-align:center;font-weight:700">'+r.test+'</td><td style="text-align:center;font-weight:700">'+gx(EX.pass,c)+'</td><td style="text-align:center;font-weight:700">'+gx(EX.pending,c)+'</td><td style="text-align:center;font-weight:700">'+gx(EX.hired,c)+'</td><td style="text-align:center">'+st+'</td></tr>';}).join('')+
@@ -541,7 +544,7 @@ window.REQ_HC = [{"code": "26CD001", "name": "游戏动画师", "unit": "美术�
         '<div style="font-size:13px;font-weight:700;margin:16px 0 8px">👥 顾问本周情况 · 按岗位</div>'+
         '<table style="width:100%;border-collapse:collapse;font-size:13px"><tr style="color:#8FA3B8;font-size:12px"><th style="text-align:left;padding:6px">顾问</th><th>岗位</th><th>本周推荐</th><th>本周面试</th><th>本周测试</th><th>本周面试通过</th><th>待入职</th><th>已入职</th></tr>'+
         prows.map(function(x){ return '<tr style="border-top:1px solid #EEF2F7"><td style="padding:6px;font-weight:600">'+x.w+'</td><td style="padding:6px">'+esc(x.c)+'</td><td style="text-align:center">'+x.rec+'</td><td style="text-align:center">'+x.itv+'</td><td style="text-align:center">'+x.test+'</td><td style="text-align:center;font-weight:700">'+x.pass+'</td><td style="text-align:center;font-weight:700">'+x.pend+'</td><td style="text-align:center;font-weight:700">'+x.hired+'</td></tr>'; }).join('')+
-        sumRows + partners + '</table>';
+        partners + sumRows + '</table>';
     }
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run); else run();
